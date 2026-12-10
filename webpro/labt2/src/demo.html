@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เดโมจองห้อง — CSS233 Coding Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="booking-demo.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปฟอร์ม</a>
+  <header class="site-header"><div class="wrap header-row"><a class="brand" href="index.html"><span class="brand-mark">C</span><span>CSS233 <small>CODING LAB</small></span></a><a class="header-link" href="index.html">← กลับคู่มือ</a></div></header>
+  <main id="main" class="wrap demo-main">
+    <div class="eyebrow">INTERACTIVE EXAMPLE</div><h1>ลองจองห้อง <em>แล้วดู API ทำงาน</em></h1><p>หน้านี้ใช้ Express API ในโฟลเดอร์เดียวกัน รายการเก็บใน memory และหายเมื่อปิด server ใช้สำหรับฝึกอ่าน frontend, backend และ test เท่านั้น</p>
+    <div class="demo-grid"><section class="card"><h2>จองห้องประชุม</h2><form id="booking-form" novalidate><label for="room">ห้อง</label><select id="room" name="room"><option value="">เลือกห้อง</option><option value="A">ห้อง A</option><option value="B">ห้อง B</option><option value="C">ห้อง C</option></select><label for="date">วันที่</label><input id="date" name="date" type="date"><div class="input-grid"><div><label for="start">เวลาเริ่ม</label><input id="start" name="start" type="time" value="09:00"></div><div><label for="end">เวลาจบ</label><input id="end" name="end" type="time" value="10:00"></div></div><button class="button primary full" type="submit">จองห้อง</button><p id="status" role="status" aria-live="polite"></p></form></section><section class="card"><div class="between"><h2>รายการจอง</h2><span class="count" id="booking-count">0 รายการ</span></div><p>แสดงรายการของวันที่เลือก ลองจองซ้ำ ช่วงที่ติดกัน และคนละห้อง</p><ul class="booking-list" id="booking-list"></ul></section></div>
+    <div class="tip"><strong>ลองทดสอบ:</strong> จอง A 09:00–10:00 แล้วจอง A 09:30–10:30 ควรถูกปฏิเสธ จากนั้นลอง A 10:00–11:00 หรือ B 09:00–10:00 ควรจองได้</div>
+  </main>
+</body>
+</html>

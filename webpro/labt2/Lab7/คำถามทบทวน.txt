@@ -1,0 +1,19 @@
+1. เหตุใด Frontend จึงไม่ควรเชื่อมต่อ PostgreSQL ด้วย Database Credentials โดยตรง?
+ให้ backend กรองและเก็บ credentials ไว้ ส่วน Frontend เรียก API เพื่อให้ Backend ส่งข้อมูลเท่าที่อนุญาต
+
+2. `Pool` ต่างจากการสร้าง `Client` ใหม่ในทุก Request อย่างไร?
+Pool สามารถใช้ connection ซ้ำได้ ทำให้ request หลายครั้งได้ในการต่อ connection ครั้งเดียวได้ แต่การสร้าง Client ในการ request จะต้องสร้าง connection ทุกครั้ง
+
+3. `result.rows` คืออะไร และต่างจาก `result.rowCount` อย่างไร?
+result.rows  arrray ของข้อมูลในแต่ละแถวที่ใช้ SQL แต่ result.rowCount  คือจำนวนแถวที่ SQL return กลับมาในแต่ละคำสั่ง
+
+4. เหตุใด PostgreSQL Query จึงใช้ `$1` และ `$2` แทนการต่อ String จาก Input?
+ป้องกัน SQL Injection ที่เกิดจากการนำค่าที่ user ใส่ ไปเป็นส่วนหนึ่งของคำสั่ง SQL โดยตรง
+
+5. `INSERT ... RETURNING` ช่วยให้ Backend ตอบ POST Request อย่างไร?
+ใช้ในการส่งข้อมูลที่เพิ่มไป ให้มาเช็คว่าส่งอะไร ส่งได้มั้ย โดยจะ return ทั้งแถวที่บันทึกจริง รวม id ที่ Database สร้างด้วย
+
+6. เมื่อ GET API ตอบ 500 จะใช้ Browser Network Panel, Backend Log และ `psql` ตรวจสอบอย่างไร?
+- ใน Network เช่นการลองใช้ GET /api/courses จะได้ 500 และดูข้อความว่าส่งอะไรกลับมา
+- Backend Log ดู error ใน Terminal ที่รัน Node
+- psql ลองต่อเข้าไปใน database ตัวเดียวกับ Backend และรัน SQL ที่ใช้ตาม API และหาสาเหตุ
