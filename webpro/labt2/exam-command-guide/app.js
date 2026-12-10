@@ -549,6 +549,22 @@
 
   // Keyboard shortcuts: `/` or `Ctrl+K` / `Cmd+K` to focus search, `Escape` to clear
   document.addEventListener('keydown', (event) => {
+    const modalEl = document.querySelector('#code-modal');
+    if (modalEl && !modalEl.hidden) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeCodeViewer();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+        const findInput = document.querySelector('#code-find-input');
+        if (findInput) {
+          event.preventDefault();
+          findInput.focus();
+          findInput.select();
+        }
+      }
+      return;
+    }
+
     const typing =
       event.target instanceof HTMLElement &&
       (event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName));
@@ -706,6 +722,322 @@
 
   window.addEventListener('scroll', updateScrollState, { passive: true });
   window.addEventListener('resize', updateScrollState);
+
+  // IN-PAGE CODE VIEWER MODAL
+  const sources = window.CSS233_SOURCES || {};
+  const codeModal = document.querySelector('#code-modal');
+  const codeModalBackdrop = document.querySelector('#code-modal-backdrop');
+  const codeModalTitle = document.querySelector('#code-modal-title');
+  const codeModalMeta = document.querySelector('#code-modal-meta');
+  const codeModalDesc = document.querySelector('#code-modal-desc');
+  const codeFileTree = document.querySelector('#code-file-tree');
+  const codeMobileSelect = document.querySelector('#code-mobile-select');
+  const codeViewport = document.querySelector('#code-viewport');
+  const codeLinesEl = document.querySelector('#code-lines');
+  const codeFindInput = document.querySelector('#code-find-input');
+  const codeFindCount = document.querySelector('#code-find-count');
+  const codeFindPrev = document.querySelector('#code-find-prev');
+  const codeFindNext = document.querySelector('#code-find-next');
+  const codeWrapBtn = document.querySelector('#code-wrap-btn');
+  const codeCopyBtn = document.querySelector('#code-copy-btn');
+  const codeCloseBtn = document.querySelector('#code-close-btn');
+  const codeModalFooter = document.querySelector('#code-modal-footer');
+  const codeRelatedList = document.querySelector('#code-related-list');
+  const headerCodeTrigger = document.querySelector('#header-code-trigger');
+
+  let currentFileHref = '../src/07-api-tests.spec.js';
+  let lastModalTrigger = null;
+  let findHits = [];
+  let activeHitIndex = -1;
+  let wrapLines = false;
+
+  const treeButtons = new Map();
+
+  function escapeHtml(str) {
+    return str
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  const tokenRegex = /(\/\/.*$|--.*$|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|export|from|default|const|let|var|function|async|await|return|if|else|for|while|try|catch|finally|throw|new|typeof|true|false|null|undefined|SELECT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|FROM|WHERE|ORDER|BY|RETURNING|CREATE|TABLE|PRIMARY|KEY| SERIAL|INTEGER|TEXT|CHECK|BEGIN|COMMIT|ROLLBACK)\b|\b\d+(?:\.\d+)?\b)/gm;
+
+  function highlightLineSyntax(rawLine, lang) {
+    if (lang === 'HTML') {
+      return escapeHtml(rawLine);
+    }
+    let result = '';
+    let lastIdx = 0;
+    tokenRegex.lastIndex = 0;
+    let match;
+    while ((match = tokenRegex.exec(rawLine)) !== null) {
+      if (match.index > lastIdx) {
+        result += escapeHtml(rawLine.slice(lastIdx, match.index));
+      }
+      const tok = match[0];
+      let cls = 'tok-kw';
+      if (tok.startsWith('//') || tok.startsWith('/*') || tok.startsWith('--')) cls = 'tok-com';
+      else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) cls = 'tok-str';
+      else if (/^\d/.test(tok)) cls = 'tok-num';
+      result += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+      lastIdx = tokenRegex.lastIndex;
+    }
+    if (lastIdx < rawLine.length) {
+      result += escapeHtml(rawLine.slice(lastIdx));
+    }
+    return result;
+  }
+
+  function highlightLineSearch(rawLine, queryLower) {
+    const lower = rawLine.toLocaleLowerCase();
+    let result = '';
+    let pos = 0;
+    const qLen = queryLower.length;
+    while (pos < rawLine.length) {
+      const idx = lower.indexOf(queryLower, pos);
+      if (idx === -1) {
+        result += escapeHtml(rawLine.slice(pos));
+        break;
+      }
+      if (idx > pos) {
+        result += escapeHtml(rawLine.slice(pos, idx));
+      }
+      result += `<mark class="code-hit">${escapeHtml(rawLine.slice(idx, idx + qLen))}</mark>`;
+      pos = idx + qLen;
+    }
+    return result;
+  }
+
+  function buildFileExplorer() {
+    if (!codeFileTree || !codeMobileSelect) return;
+    const entries = Object.values(sources);
+    if (!entries.length) return;
+
+    if (!sources[currentFileHref]) {
+      currentFileHref = entries[0].href;
+    }
+
+    const groups = new Map();
+    for (const item of entries) {
+      if (!groups.has(item.groupLabel)) groups.set(item.groupLabel, []);
+      groups.get(item.groupLabel).push(item);
+    }
+
+    codeFileTree.textContent = '';
+    codeMobileSelect.textContent = '';
+
+    for (const [groupName, items] of groups.entries()) {
+      const groupDiv = node('div', 'tree-group');
+      groupDiv.append(node('span', 'tree-group-label', groupName));
+
+      const optGroup = document.createElement('optgroup');
+      optGroup.label = groupName;
+
+      for (const item of items) {
+        const shortName = item.path.replace(/^(?:Lab[678]|src)\//, '');
+        const btn = node('button', 'tree-file-btn');
+        btn.type = 'button';
+        btn.title = `${item.path} — ${item.description}`;
+        btn.append(node('span', 'tree-file-name', shortName));
+        btn.addEventListener('click', () => renderSourceFile(item.href));
+        treeButtons.set(item.href, btn);
+        groupDiv.append(btn);
+
+        const opt = document.createElement('option');
+        opt.value = item.href;
+        opt.textContent = item.path;
+        optGroup.append(opt);
+      }
+
+      codeFileTree.append(groupDiv);
+      codeMobileSelect.append(optGroup);
+    }
+
+    codeMobileSelect.addEventListener('change', () => {
+      if (sources[codeMobileSelect.value]) renderSourceFile(codeMobileSelect.value);
+    });
+  }
+
+  function renderCodeBody(sourceItem) {
+    if (!codeLinesEl) return;
+    const query = codeFindInput ? codeFindInput.value.trim().toLocaleLowerCase() : '';
+    const rawLines = sourceItem.content.replace(/\n$/, '').split('\n');
+    codeLinesEl.textContent = '';
+
+    const frag = document.createDocumentFragment();
+    rawLines.forEach((rawLine, index) => {
+      const row = node('div', 'code-line');
+      const num = node('span', 'line-num', String(index + 1));
+      num.addEventListener('click', () => {
+        row.classList.toggle('is-selected');
+      });
+
+      const codeSpan = node('span', 'line-code');
+      codeSpan.innerHTML = query
+        ? highlightLineSearch(rawLine, query)
+        : highlightLineSyntax(rawLine, sourceItem.lang);
+
+      row.append(num, codeSpan);
+      frag.append(row);
+    });
+    codeLinesEl.append(frag);
+
+    findHits = query ? Array.from(codeLinesEl.querySelectorAll('mark.code-hit')) : [];
+    activeHitIndex = findHits.length > 0 ? 0 : -1;
+    updateFindStatus(true);
+  }
+
+  function updateFindStatus(scrollToActive) {
+    const hasQuery = codeFindInput && codeFindInput.value.trim().length > 0;
+    if (codeFindCount) {
+      codeFindCount.hidden = !hasQuery;
+      codeFindCount.textContent = findHits.length > 0 ? `${activeHitIndex + 1}/${findHits.length}` : '0 จุด';
+    }
+    const showNav = findHits.length > 1;
+    if (codeFindPrev) codeFindPrev.hidden = !showNav;
+    if (codeFindNext) codeFindNext.hidden = !showNav;
+
+    findHits.forEach((el, idx) => el.classList.toggle('is-current', idx === activeHitIndex));
+    if (scrollToActive && activeHitIndex >= 0 && findHits[activeHitIndex]) {
+      findHits[activeHitIndex].scrollIntoView({ block: 'center' });
+    }
+  }
+
+  function stepFindHit(delta) {
+    if (!findHits.length) return;
+    activeHitIndex = (activeHitIndex + delta + findHits.length) % findHits.length;
+    updateFindStatus(true);
+  }
+
+  function renderRelatedCommands(href) {
+    if (!codeModalFooter || !codeRelatedList) return;
+    const related = commands.filter((cmd) => cmd.origin && cmd.origin.href === href);
+    if (!related.length) {
+      codeModalFooter.hidden = true;
+      return;
+    }
+    codeModalFooter.hidden = false;
+    codeRelatedList.textContent = '';
+
+    for (const cmd of related) {
+      const chip = node('button', 'related-cmd-chip', `#${cmd.id} ${cmd.name}`);
+      chip.type = 'button';
+      chip.title = cmd.meaning;
+      chip.addEventListener('click', () => {
+        closeCodeViewer(false);
+        if (cards.get(cmd.id)?.hidden) {
+          search.value = '';
+          setChapter('all');
+        }
+        jumpToCommand(cmd.id);
+      });
+      codeRelatedList.append(chip);
+    }
+  }
+
+  function renderSourceFile(href) {
+    const item = sources[href];
+    if (!item) return;
+    currentFileHref = href;
+
+    const lineCount = item.content.replace(/\n$/, '').split('\n').length;
+    if (codeModalTitle) codeModalTitle.textContent = item.path;
+    if (codeModalMeta) codeModalMeta.textContent = `${item.lang} · ${lineCount} บรรทัด`;
+    if (codeModalDesc) codeModalDesc.textContent = item.description;
+    if (codeMobileSelect) codeMobileSelect.value = href;
+
+    for (const [key, btn] of treeButtons.entries()) {
+      btn.classList.toggle('is-active', key === href);
+    }
+
+    renderCodeBody(item);
+    if (codeViewport && (!codeFindInput || !codeFindInput.value.trim())) {
+      codeViewport.scrollTop = 0;
+      codeViewport.scrollLeft = 0;
+    }
+    renderRelatedCommands(href);
+  }
+
+  function openCodeViewer(href, triggerEl = null) {
+    if (!codeModal || !Object.keys(sources).length) return;
+    const targetHref = sources[href] ? href : currentFileHref;
+    lastModalTrigger = triggerEl;
+    if (codeFindInput) codeFindInput.value = '';
+    renderSourceFile(targetHref);
+    codeModal.hidden = false;
+    document.body.classList.add('modal-open');
+    const activeTreeBtn = treeButtons.get(targetHref);
+    if (activeTreeBtn) activeTreeBtn.scrollIntoView({ block: 'nearest' });
+    if (codeCloseBtn) codeCloseBtn.focus({ preventScroll: true });
+  }
+
+  function closeCodeViewer(restoreFocus = true) {
+    if (!codeModal || codeModal.hidden) return;
+    codeModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (restoreFocus && lastModalTrigger instanceof HTMLElement) {
+      lastModalTrigger.focus({ preventScroll: true });
+    }
+  }
+
+  buildFileExplorer();
+
+  // Decorate and intercept all local code links across the entire page
+  document.querySelectorAll('a[href]').forEach((anchor) => {
+    const rawHref = anchor.getAttribute('href');
+    if (rawHref && sources[rawHref]) {
+      anchor.title = `เปิดดูโค้ด ${sources[rawHref].path} บนหน้าเว็บทันที`;
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!anchor) return;
+    const rawHref = anchor.getAttribute('href');
+    if (rawHref && sources[rawHref]) {
+      event.preventDefault();
+      openCodeViewer(rawHref, anchor);
+    }
+  });
+
+  if (headerCodeTrigger) {
+    headerCodeTrigger.addEventListener('click', () => openCodeViewer(currentFileHref, headerCodeTrigger));
+  }
+  if (codeCloseBtn) {
+    codeCloseBtn.addEventListener('click', () => closeCodeViewer(true));
+  }
+  if (codeModalBackdrop) {
+    codeModalBackdrop.addEventListener('click', () => closeCodeViewer(true));
+  }
+  if (codeWrapBtn && codeViewport) {
+    codeWrapBtn.addEventListener('click', () => {
+      wrapLines = !wrapLines;
+      codeViewport.classList.toggle('is-wrapped', wrapLines);
+      codeWrapBtn.classList.toggle('is-active', wrapLines);
+      codeWrapBtn.setAttribute('aria-pressed', String(wrapLines));
+    });
+  }
+  if (codeCopyBtn) {
+    codeCopyBtn.addEventListener('click', () => {
+      const item = sources[currentFileHref];
+      if (item) copyTextToClipboard(item.content, codeCopyBtn, 'คัดลอกทั้งไฟล์');
+    });
+  }
+  if (codeFindInput) {
+    codeFindInput.addEventListener('input', () => {
+      const item = sources[currentFileHref];
+      if (item) renderCodeBody(item);
+    });
+    codeFindInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        stepFindHit(event.shiftKey ? -1 : 1);
+      }
+    });
+  }
+  if (codeFindPrev) codeFindPrev.addEventListener('click', () => stepFindHit(-1));
+  if (codeFindNext) codeFindNext.addEventListener('click', () => stepFindHit(1));
 
   renderGroupFilters();
   update();
