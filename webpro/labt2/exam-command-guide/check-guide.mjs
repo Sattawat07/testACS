@@ -45,9 +45,19 @@ for (const command of catalog) {
 }
 
 const index = readFileSync(indexPath, 'utf8');
+runInNewContext(readFileSync(join(guideDir, 'sources.js'), 'utf8'), sandbox);
+const bundledSources = sandbox.window.CSS233_SOURCES || {};
+const pageAssets = new Set(['styles.css', 'catalog.js', 'sources.js', 'app.js']);
+
+for (const command of catalog) {
+  assert(bundledSources[command.origin.href]?.content, `${command.id}: ยังไม่รวมโค้ด ${command.origin.href} ใน sources.js`);
+}
 for (const [, ref] of index.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
   if (ref.startsWith('#') || /^https?:\/\//.test(ref)) continue;
   assert(existsSync(resolve(guideDir, ref)), `ลิงก์ในหน้าเว็บไม่พบไฟล์: ${ref}`);
+  if (!pageAssets.has(ref)) {
+    assert(bundledSources[ref]?.content, `ลิงก์ไฟล์ ${ref} ยังไม่ถูกรวมใน sources.js`);
+  }
 }
 
 const scenarios = [...index.matchAll(/<pre data-verify="(api|e2e|external|command)"><code>([\s\S]*?)<\/code><\/pre>/g)].map(([, kind, encoded]) => ({
