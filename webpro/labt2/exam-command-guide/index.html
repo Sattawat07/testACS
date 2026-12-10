@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f292e">
+<meta name="description" content="คู่มือคำสั่งและวิธีคิดโจทย์เขียนโค้ด CSS233 บท 6–9 พร้อมตัวอย่าง Unit, API และ E2E tests">
+<title>CSS233 · คู่มือคำสั่งและวิธีทำโจทย์ (บท 6–9)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  try {
+    const savedTheme = localStorage.getItem('css233-theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch {}
+</script>
+<link rel="stylesheet" href="styles.css">
+<script src="catalog.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="#top" aria-label="กลับไปด้านบน">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-copy">
+        <strong>CSS233</strong>
+        <small>EXAM FIELD GUIDE · LAB 6–9</small>
+      </span>
+    </a>
+
+    <nav class="top-nav" aria-label="เมนูหลัก">
+      <a href="#commands" data-nav-section="commands">รวมคำสั่ง <span class="nav-pill" id="nav-cmd-count">74</span></a>
+      <a href="#workflow" data-nav-section="workflow">วิธีคิด Test <span class="nav-pill">10</span></a>
+      <a href="#situations" data-nav-section="situations">โจทย์สถานการณ์ <span class="nav-pill">9</span></a>
+      <a href="#sources" data-nav-section="sources">แหล่งอ้างอิง</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="header-search-btn" id="header-search-trigger" aria-label="ไปที่ช่องค้นหาคำสั่ง">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5"></circle>
+          <path d="M12.5 12.5L17 17" stroke-linecap="round"></path>
+        </svg>
+        <span>ค้นคำสั่ง</span>
+        <kbd>/</kbd>
+      </button>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="สลับโหมดสีสว่างและมืด" title="สลับโหมดสว่าง / มืด">
+        <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.6"></circle>
+          <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke-linecap="round"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO & QUICK LAUNCH -->
+  <section class="hero-wrap" id="top">
+    <div class="shell hero">
+      <div class="hero-text">
+        <div class="eyebrow-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>WEB PROGRAMMING I · LAB 6–9 · ใช้งานออฟไลน์ได้ทันที</span>
+        </div>
+        <h1>รู้ว่าต้องเขียนอะไร<br><em>และรู้ว่าจะทดสอบยังไง</em></h1>
+        <p class="hero-lead">คู่มือค้นคำสั่งสำหรับสอบเขียนโค้ด เริ่มจาก Express และ PostgreSQL ไปถึง login, OTP, Vitest และ Playwright โดยยกตัวอย่างจากงาน Lab6–8 ของคุณและระบบจองห้องในบท 9</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#command-tools">
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle>
+              <path d="M12.5 12.5L17 17" stroke-linecap="round"></path>
+            </svg>
+            <span>ค้นคำสั่งทั้งหมด</span>
+          </a>
+          <a class="button secondary" href="#workflow">เริ่มจากวิธีคิด Test (10 ขั้น)</a>
+          <a class="button ghost" href="#situations">ฝึกโจทย์ 9 สถานการณ์</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="ลำดับทำโจทย์">
+        <div class="hero-card-head">
+          <p class="micro">สูตรตั้งสติเมื่อได้โจทย์มา</p>
+          <span class="hero-card-chip">4 ขั้นหลัก</span>
+        </div>
+        <ol class="hero-steps">
+          <li>
+            <span class="hero-step-num">1</span>
+            <div><strong>แปลกฎ</strong><span>อะไรควรผ่าน อะไรต้องปฏิเสธ</span></div>
+          </li>
+          <li>
+            <span class="hero-step-num">2</span>
+            <div><strong>กำหนดผล</strong><span>status, JSON, UI และข้อมูลหลังทำงาน</span></div>
+          </li>
+          <li>
+            <span class="hero-step-num">3</span>
+            <div><strong>เลือก test</strong><span>Unit → API → E2E ตามสิ่งที่ต้องพิสูจน์</span></div>
+          </li>
+          <li>
+            <span class="hero-step-num">4</span>
+            <div><strong>รันและสืบ</strong><span>อ่าน error, state, Network และ trace</span></div>
+          </li>
+        </ol>
+      </aside>
+    </div>
+
+    <div class="shell orientation-bar" aria-label="เลือกบทอย่างรวดเร็ว">
+      <div class="orientation-grid">
+        <a class="chapter-card ch-6" href="#commands" data-jump-chapter="6">
+          <div class="chapter-card-top">
+            <span class="orientation-number">บท 06</span>
+            <span class="chapter-count-badge" data-chapter-total="6">20 คำสั่ง</span>
+          </div>
+          <strong>Backend · Express</strong>
+          <span>รับและตอบ HTTP, Route, Middleware, Fetch</span>
+        </a>
+        <a class="chapter-card ch-7" href="#commands" data-jump-chapter="7">
+          <div class="chapter-card-top">
+            <span class="orientation-number">บท 07</span>
+            <span class="chapter-count-badge" data-chapter-total="7">11 คำสั่ง</span>
+          </div>
+          <strong>Database · PostgreSQL</strong>
+          <span>CRUD, Parameterized SQL, Transaction</span>
+        </a>
+        <a class="chapter-card ch-8" href="#commands" data-jump-chapter="8">
+          <div class="chapter-card-top">
+            <span class="orientation-number">บท 08</span>
+            <span class="chapter-count-badge" data-chapter-total="8">10 คำสั่ง</span>
+          </div>
+          <strong>Authentication</strong>
+          <span>ตัวตน, Cookie, Session, Login &amp; OTP</span>
+        </a>
+        <a class="chapter-card ch-9 emphasis" href="#commands" data-jump-chapter="9">
+          <div class="chapter-card-top">
+            <span class="orientation-number">บท 09 · เน้นสอบ</span>
+            <span class="chapter-count-badge" data-chapter-total="9">33 คำสั่ง</span>
+          </div>
+          <strong>Web Testing</strong>
+          <span>Vitest, Playwright API/E2E, Debug &amp; ออกแบบเคส</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMAND LIBRARY (PRIMARY WORKSPACE) -->
+  <section class="section section-tint" id="commands" aria-labelledby="commands-title">
+    <div class="shell">
+      <div class="section-header-row">
+        <div class="section-intro compact">
+          <p class="eyebrow">COMMAND LIBRARY · คลังคำสั่งพร้อมใช้</p>
+          <h2 id="commands-title">ค้นคำสั่งและ methods</h2>
+          <p>ทุกการ์ดสรุปความหมาย จุดใช้งาน ข้อควรระวัง และตัวอย่างโค้ดอย่างน้อย 2 แบบ ปักหมุด (★) คำสั่งที่ใช้บ่อยไว้ดูทวนเฉพาะของตัวเองได้</p>
+        </div>
+
+        <details class="source-path-drawer">
+          <summary>
+            <span>ตามโค้ดต่อเนื่องจากไฟล์จริงในโปรเจกต์ (Lab 6–9)</span>
+          </summary>
+          <div class="source-path" aria-label="เส้นทางของโค้ดตัวอย่าง">
+            <div class="source-path-links">
+              <a href="../Lab6/app.js">บท 6 · Books API</a>
+              <a href="../Lab7/src/server.js">บท 7 · Course CRUD</a>
+              <a href="../Lab8/server.js">บท 8 · Login และ OTP</a>
+              <a href="../src/02-booking-rules.js">บท 9 · กฎการจอง</a>
+              <a href="../src/07-api-tests.spec.js">บท 9 · API test</a>
+              <a href="../src/07-e2e-tests.spec.js">บท 9 · E2E test</a>
+            </div>
+            <p>บท 9 ใช้ชุดจองห้องเดียวกันต่อเนื่อง: <code>02-booking-rules.js</code> → <code>03-express-booking-api.js</code> → <code>06-unit-tests.test.js</code> → <code>07-api-tests.spec.js</code> → <code>07-e2e-tests.spec.js</code></p>
+          </div>
+        </details>
+      </div>
+
+      <!-- SEARCH & FILTER PANEL -->
+      <div class="search-panel" id="command-tools">
+        <div class="search-top-bar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle>
+              <path d="M12.5 12.5L17 17" stroke-linecap="round"></path>
+            </svg>
+            <input id="command-search" type="search" aria-label="ค้นคำสั่งหรืออาการที่เจอ" placeholder="ค้นชื่อ method, status code หรืออาการ เช่น request.post, 409, RETURNING, beforeEach..." autocomplete="off">
+            <div class="search-input-right">
+              <kbd class="shortcut-hint" id="search-shortcut-hint" title="กด / หรือ Ctrl+K เพื่อโฟกัสช่องค้นหา">/</kbd>
+              <button id="clear-search" class="clear-btn" type="button" hidden>ล้างคำค้น</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-tags-row" aria-label="คำค้นยอดนิยม">
+          <span class="quick-tags-label">ค้นด่วน:</span>
+          <button type="button" class="quick-tag" data-quick-query="409">409 Conflict</button>
+          <button type="button" class="quick-tag" data-quick-query="RETURNING">RETURNING</button>
+          <button type="button" class="quick-tag" data-quick-query="request.post">request.post</button>
+          <button type="button" class="quick-tag" data-quick-query="getByLabel">getByLabel / Role</button>
+          <button type="button" class="quick-tag" data-quick-query="beforeEach">beforeEach</button>
+          <button type="button" class="quick-tag" data-quick-query="route.fulfill">mock network</button>
+          <button type="button" class="quick-tag" data-quick-query="session">session / OTP</button>
+          <button type="button" class="quick-tag" data-quick-query="pool.query">pool.query</button>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="กรองตามบท">
+          <button class="filter active" type="button" data-chapter="all" aria-pressed="true">ทั้งหมด</button>
+          <button class="filter" type="button" data-chapter="6" aria-pressed="false">บท 6 · Backend</button>
+          <button class="filter" type="button" data-chapter="7" aria-pressed="false">บท 7 · Database</button>
+          <button class="filter" type="button" data-chapter="8" aria-pressed="false">บท 8 · Auth</button>
+          <button class="filter" type="button" data-chapter="9" aria-pressed="false">บท 9 · Testing</button>
+          <button class="filter filter-saved" type="button" data-chapter="saved" id="saved-filter-btn" aria-pressed="false">★ ปักหมุดไว้ (0)</button>
+        </div>
+
+        <div class="subfilter-row" id="group-filter-wrap" aria-label="กรองตามหมวดย่อย">
+          <span class="subfilter-label">หมวดย่อย:</span>
+          <div class="subfilter-chips" id="group-filters"></div>
+        </div>
+
+        <div class="result-row">
+          <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+          <div class="result-actions">
+            <button id="open-details" class="action-link" type="button">ขยายอ่านทั้งหมด</button>
+            <button id="close-details" class="action-link" type="button" hidden>ย่อรายละเอียดที่เปิด</button>
+            <div class="layout-toggle" role="group" aria-label="สลับจำนวนคอลัมน์การ์ดคำสั่ง">
+              <button type="button" class="layout-btn active" data-layout="grid" title="แสดง 2 คอลัมน์ เหมาะสำหรับกวาดตาหาคำสั่ง">2 คอลัมน์</button>
+              <button type="button" class="layout-btn" data-layout="list" title="แสดง 1 คอลัมน์เต็มความกว้าง อ่านโค้ดยาวได้ชัด">1 คอลัมน์ (โค้ดกว้าง)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE QUICK INDEX -->
+      <details class="mobile-index-drawer" id="mobile-index-drawer">
+        <summary>สารบัญข้ามไปยังคำสั่งที่แสดงอยู่ (<span id="mobile-index-count">74</span>)</summary>
+        <div class="mobile-index-list" id="mobile-command-index"></div>
+      </details>
+
+      <!-- WORKSPACE: STICKY SIDEBAR INDEX + COMMAND CARDS -->
+      <div class="command-workspace">
+        <aside class="command-sidebar" aria-label="สารบัญคำสั่ง">
+          <div class="sidebar-box">
+            <div class="sidebar-head">
+              <strong>สารบัญคำสั่ง</strong>
+              <span id="sidebar-index-count">74 รายการ</span>
+            </div>
+            <p class="sidebar-hint">คลิกชื่อเพื่อข้ามไปและเปิดอ่านทันที</p>
+            <div class="sidebar-list" id="sidebar-command-index"></div>
+          </div>
+        </aside>
+
+        <div class="command-main">
+          <div id="command-list" class="command-list"></div>
+
+          <div id="no-results" class="empty-results" hidden>
+            <div class="empty-icon" aria-hidden="true">?</div>
+            <strong id="no-results-title">ไม่พบคำสั่งที่ตรงกับเงื่อนไข</strong>
+            <p id="no-results-desc">ลองค้นด้วยชื่อ method, HTTP status code (เช่น 201, 400, 409) หรือคำไทยที่ใกล้เคียง</p>
+            <button id="reset-filters" type="button">ล้างตัวกรองและแสดงทั้งหมด</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTING WORKFLOW (10 STEPS) -->
+  <section class="section shell" id="workflow" aria-labelledby="workflow-title">
+    <div class="section-intro">
+      <p class="eyebrow">TESTING WORKFLOW · บท 9</p>
+      <h2 id="workflow-title">เริ่มทำ test จากตรงไหน?</h2>
+      <p>อย่าเปิด Playwright แล้วเริ่มกดปุ่มทันที ให้เริ่มจากกฎของโจทย์ก่อน ขั้นตอนนี้ใช้ได้ทั้งโจทย์จองห้อง, CRUD รายวิชา และ login/OTP (คลิกติ๊กขั้นตอนที่ทำแล้วเพื่อเช็กความคืบหน้าระหว่างฝึกได้)</p>
+    </div>
+
+    <!-- DECISION MAP AT TOP FOR QUICK ORIENTATION -->
+    <div class="test-map" aria-label="การเลือกระดับการทดสอบ">
+      <div class="map-card map-unit">
+        <div class="map-card-top">
+          <span class="map-tag">1 · UNIT TEST</span>
+          <span class="map-tool">Vitest</span>
+        </div>
+        <h3>กฎและสูตรคำนวณถูกไหม?</h3>
+        <p>ทดสอบฟังก์ชันล้วน เช่น <code>overlaps()</code>, <code>validateCourse()</code>, ตรวจรูปแบบเวลาหรือวันที่จริงหรือไม่ โดยไม่ต้องเปิด server</p>
+      </div>
+      <div class="map-card map-api">
+        <div class="map-card-top">
+          <span class="map-tag">2 · API TEST</span>
+          <span class="map-tool">Playwright request</span>
+        </div>
+        <h3>สัญญา HTTP และข้อมูลถูกไหม?</h3>
+        <p>ตรวจ status <code>201</code>, <code>400</code>, <code>404</code>, <code>409</code>, รูปแบบ JSON ที่ตอบกลับ และตรวจว่าข้อมูลใน store/DB เปลี่ยนจริงตามกฎ</p>
+      </div>
+      <div class="map-card map-e2e">
+        <div class="map-card-top">
+          <span class="map-tag">3 · E2E TEST</span>
+          <span class="map-tool">Playwright page</span>
+        </div>
+        <h3>ผู้ใช้หน้าเว็บทำสำเร็จไหม?</h3>
+        <p>จำลองผู้ใช้จริง: กรอกฟอร์มตาม label กดปุ่ม เห็นข้อความแจ้งผลลัพธ์บนหน้าจอ และกลับมาใช้งานต่อได้</p>
+      </div>
+    </div>
+
+    <div class="workflow-toolbar">
+      <div class="workflow-phase-tabs" role="group" aria-label="กรองช่วงขั้นตอน">
+        <button type="button" class="phase-tab active" data-phase="all">ครบทั้ง 10 ขั้น</button>
+        <button type="button" class="phase-tab" data-phase="analyze">ช่วง 1 · ตีความโจทย์ (01–04)</button>
+        <button type="button" class="phase-tab" data-phase="build">ช่วง 2 · ลงมือเขียน Test (05–08)</button>
+        <button type="button" class="phase-tab" data-phase="debug">ช่วง 3 · รันและแก้บัค (09–10)</button>
+      </div>
+      <div class="workflow-progress">
+        <span id="workflow-progress-text">เช็กแล้ว 0/10 ขั้น</span>
+        <button type="button" id="reset-workflow-checks" class="action-link" hidden>ล้างเช็กลิสต์</button>
+      </div>
+    </div>
+
+    <div class="workflow-list">
+      <article class="workflow-step" data-step="01" data-phase="analyze">
+        <div class="step-left">
+          <span class="step-no">01</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 1 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 1 · ตีความโจทย์</span>
+          <h3>อ่าน requirement แล้วเขียนเป็นประโยคที่ตรวจได้</h3>
+          <p>วงคำสำคัญ เช่น “ต้อง”, “ห้าม”, “เฉพาะ”, “ถ้า”, “ก่อน”, “หลัง” ระบุ input และผลที่คาดให้ชัด</p>
+          <div class="step-question"><b>ถามตัวเอง</b><span>“ถ้าจองห้องเดียวกัน วันเดียวกัน และเวลาทับกัน ระบบต้องตอบอะไร?”</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="02" data-phase="analyze">
+        <div class="step-left">
+          <span class="step-no">02</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 2 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 1 · ตีความโจทย์</span>
+          <h3>หาเส้นทางและจุดสังเกตผล</h3>
+          <p>ดูว่าเข้าผ่านฟังก์ชัน, API หรือหน้าเว็บ ผลที่ต้องตรวจอาจเป็นค่าที่คืน, HTTP status, JSON, ข้อความบนหน้า หรือข้อมูลในฐานข้อมูล</p>
+          <div class="step-question"><b>มองหา</b><span>method + endpoint, field ใน body, รูปแบบ error และ state หลังคำขอ</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="03" data-phase="analyze">
+        <div class="step-left">
+          <span class="step-no">03</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 3 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 1 · ตีความโจทย์</span>
+          <h3>แบ่ง input เป็นกลุ่ม</h3>
+          <p>ใช้ equivalence partitioning: กลุ่มถูกต้อง, ค่าว่าง, ชนิดผิด, format ผิด และความสัมพันธ์ระหว่าง field ผิด เลือกตัวแทนอย่างน้อยกลุ่มละกรณี</p>
+          <div class="step-question"><b>ตัวอย่าง</b><span>เวลาเริ่ม &lt; เวลาจบ / เท่ากัน / มากกว่า / ไม่มีค่า / รูปแบบ <code>25:00</code></span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="04" data-phase="analyze">
+        <div class="step-left">
+          <span class="step-no">04</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 4 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 1 · ตีความโจทย์</span>
+          <h3>ลองค่าตรงขอบและชุดเงื่อนไข</h3>
+          <p>ใช้ boundary value analysis กับค่าใกล้จุดเปลี่ยน และ decision table เมื่อผลขึ้นกับหลายเงื่อนไขพร้อมกัน</p>
+          <div class="step-question"><b>ตัวอย่าง</b><span>รายการเดิม 09:00–10:00: เริ่มใหม่ 09:59 ต้องชน แต่ 10:00 ต้องไม่ชน</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="05" data-phase="build">
+        <div class="step-left">
+          <span class="step-no">05</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 5 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 2 · ลงมือเขียน Test</span>
+          <h3>เลือกระดับ test ที่ตอบคำถามได้ตรงที่สุด</h3>
+          <p>สูตรทับเวลาใช้ Unit; status และการเปลี่ยนข้อมูลใช้ API; การกรอกฟอร์มและ feedback ที่ผู้ใช้เห็นใช้ E2E</p>
+          <div class="step-question"><b>ถามตัวเอง</b><span>“ถ้า test นี้ล้ม ฉันอยากรู้ว่าผิดที่กฎ, HTTP หรือหน้าเว็บ?”</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="06" data-phase="build">
+        <div class="step-left">
+          <span class="step-no">06</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 6 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 2 · ลงมือเขียน Test</span>
+          <h3>เตรียมข้อมูลตั้งต้นให้ test เป็นอิสระ</h3>
+          <p>Arrange ให้ครบ: สร้าง record ที่ต้องมี, reset ข้อมูลก่อน test, เลือกวัน/ID ที่แน่นอน และอย่าพึ่งผลจาก test ก่อนหน้า</p>
+          <div class="step-question"><b>มองหา</b><span><code>beforeEach</code>, test database, reset endpoint หรือ fixture ที่สร้างและล้างข้อมูลได้</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="07" data-phase="build">
+        <div class="step-left">
+          <span class="step-no">07</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 7 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 2 · ลงมือเขียน Test</span>
+          <h3>ลงมือทำเพียงพฤติกรรมที่ต้องทดสอบ</h3>
+          <p>Act ด้วยการเรียกฟังก์ชัน, ส่ง <code>request.post()</code> หรือใช้ <code>page.getByLabel().fill()</code> แล้วคลิกปุ่ม อย่าใส่ขั้นตอนที่ไม่เกี่ยวกับข้อกำหนด</p>
+          <div class="step-question"><b>มองหา</b><span>การกระทำเดียวกันอาจทดสอบผ่าน API ได้เร็วกว่า browser</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="08" data-phase="build">
+        <div class="step-left">
+          <span class="step-no">08</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 8 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 2 · ลงมือเขียน Test</span>
+          <h3>Assert ทั้งคำตอบและผลที่เกิดขึ้นจริง</h3>
+          <p>ตรวจ status หรือข้อความอย่างเดียวอาจไม่พอ ถ้าจองทับได้ <code>409</code> ให้ GET ซ้ำและตรวจว่าจำนวนรายการไม่เพิ่ม</p>
+          <div class="step-question"><b>ถามตัวเอง</b><span>“ระบบอาจตอบถูกแต่บันทึกผิดหรือเปล่า?”</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="09" data-phase="debug">
+        <div class="step-left">
+          <span class="step-no">09</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 9 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 3 · รันและแก้บัค</span>
+          <h3>รันจากวงแคบไปวงกว้าง</h3>
+          <p>เริ่ม Unit ที่ฟังก์ชันนั้น ต่อด้วย API แล้ว E2E ของเส้นทางสำคัญ รันซ้ำหลังแก้เพื่อจับ regression</p>
+          <div class="step-question"><b>มองหา</b><span>ชื่อ test, ไฟล์ test, status ที่ผิด, expected/actual และ stack trace</span></div>
+        </div>
+      </article>
+
+      <article class="workflow-step" data-step="10" data-phase="debug">
+        <div class="step-left">
+          <span class="step-no">10</span>
+          <button type="button" class="step-check" aria-label="ทำเครื่องหมายขั้นที่ 10 ว่าทำแล้ว" title="ติ๊กเมื่อทำขั้นนี้แล้ว">✓</button>
+        </div>
+        <div class="step-content">
+          <span class="step-phase-label">ช่วง 3 · รันและแก้บัค</span>
+          <h3>ถ้าไม่ผ่าน ให้แยกต้นเหตุทีละชั้น</h3>
+          <p>Unit ล้ม: ดู logic/input; API ล้ม: ดู Network, server log, SQL/state; E2E ล้ม: ดู locator, DOM, console, network และ trace ก่อนเพิ่ม timeout หรือ retry</p>
+          <div class="step-question"><b>ทริค</b><span>test ที่ผ่านบ้างไม่ผ่านบ้าง ให้สงสัย shared state และ timing ก่อน</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- WORKED SITUATIONS (9 SCENARIOS) -->
+  <section class="section section-tint" id="situations" aria-labelledby="situations-title">
+    <div class="shell">
+      <div class="section-intro">
+        <p class="eyebrow">WORKED SITUATIONS · ฝึกวิเคราะห์โจทย์</p>
+        <h2 id="situations-title">โจทย์หลายรูปแบบ ลองคิดก่อนเปิดแนวทำ</h2>
+        <p>ทุกสถานการณ์มีสิ่งที่ต้องสังเกต test ที่ควรเขียน และข้อผิดพลาดที่ test ควรจับได้ ลองเดาคำตอบในใจก่อนคลิกเปิดดูแนวทาง</p>
+      </div>
+
+      <div class="scenario-toolbar">
+        <div class="scenario-filters" role="group" aria-label="กรองหมวดโจทย์สถานการณ์">
+          <button type="button" class="scenario-filter active" data-scenario-cat="all">ทั้งหมด (9)</button>
+          <button type="button" class="scenario-filter" data-scenario-cat="booking">ระบบจองห้อง (3)</button>
+          <button type="button" class="scenario-filter" data-scenario-cat="database">API &amp; Database (1)</button>
+          <button type="button" class="scenario-filter" data-scenario-cat="auth">OTP &amp; Session (2)</button>
+          <button type="button" class="scenario-filter" data-scenario-cat="e2e">E2E &amp; Flaky Test (2)</button>
+          <button type="button" class="scenario-filter" data-scenario-cat="review">Code Review (1)</button>
+        </div>
+        <div class="scenario-actions">
+          <button type="button" id="expand-all-scenarios" class="action-link">เปิดแนวทำทั้งหมด</button>
+          <button type="button" id="collapse-all-scenarios" class="action-link">ย่อทั้งหมด</button>
+        </div>
+      </div>
+
+      <div class="scenario-grid">
+        <details class="scenario" data-cat="booking">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 01</span>
+              <span class="scenario-label">BOOKING · UNIT + API</span>
+            </div>
+            <strong>มี A 09:00–10:00 แล้วจอง A 10:00–11:00 ควรได้อะไร?</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>กฎ:</b> ช่วง <code>[start,end)</code> ติดกันพอดีไม่ทับกัน ต้องได้ <code>201</code> ถ้าใช้ <code>&lt;=</code> ในสูตร overlap จะเกิด bug ตัวอย่างนี้อยู่ในไฟล์ Playwright test ของ <a href="../src/07-api-tests.spec.js">ระบบจองห้อง</a></p><pre data-verify="api"><code>import { test, expect } from '@playwright/test';
+
+test('ช่วงติดกันจองได้', async ({ request }) =&gt; {
+  await request.post('/api/test/reset', {
+    headers: { 'x-test-token': 'classroom-test-only' }
+  });
+  const booking = { room:'A', date:'2026-11-16', start:'09:00', end:'10:00' };
+  expect((await request.post('/api/bookings', { data:booking })).status()).toBe(201);
+  const next = { ...booking, start:'10:00', end:'11:00' };
+  const response = await request.post('/api/bookings', { data:next });
+  expect(response.status()).toBe(201);
+  const list = await request.get('/api/bookings');
+  expect((await list.json()).bookings).toHaveLength(2);
+});</code></pre><p><b>ตรวจเพิ่ม:</b> ถ้าทดสอบกรณีชนเวลา ให้เช็กว่ารายการไม่เพิ่มหลัง <code>409</code> ด้วย</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="database">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 02</span>
+              <span class="scenario-label">COURSES · API + DATABASE</span>
+            </div>
+            <strong>ถ้าเพิ่มรายวิชา credits = 7 แล้ว API ตอบ 500 จะแก้ตรงไหน?</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>คิดจาก requirement:</b> credits ต้องอยู่ระหว่าง 1–6 จึงควรถูก validation ที่ backend ก่อน query ได้ <code>400</code> ไม่ใช่รอ CHECK constraint โยน error แล้วตอบ <code>500</code> ตัวอย่างนี้ใช้ <a href="../Lab7/src/server.js">Course API ของ Lab7</a> และต้องเปิดฐานข้อมูลของ Lab7 ก่อนรัน</p><pre data-verify="external"><code>import { test, expect } from '@playwright/test';
+
+test('credits 7 ถูกปฏิเสธและไม่บันทึก', async ({ request }) =&gt; {
+  const before = await request.get('/api/courses');
+  expect(before.status()).toBe(200);
+  const count = (await before.json()).length;
+  const response = await request.post('/api/courses', {
+    data: { name:'Web Programming', credits:7 }
+  });
+  expect(response.status()).toBe(400);
+  const after = await request.get('/api/courses');
+  expect((await after.json()).length).toBe(count);
+});</code></pre><p><b>หาในโค้ด:</b> <code>validateCourse(req.body)</code> ถูกเรียกก่อน <code>pool.query()</code> หรือไม่</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="auth">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 03</span>
+              <span class="scenario-label">OTP · NEGATIVE TEST</span>
+            </div>
+            <strong>เปิดหน้า OTP โดยไม่มี challenge แล้วส่งเลขหกหลัก</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>บัคที่แก้ใน Lab8:</b> ถ้า <code>pendingLogins.get(challengeId)</code> คืน <code>undefined</code> แล้วอ่าน <code>pendingLogin.otp</code> จะเกิด server error ตอนนี้ <a href="../Lab8/server.js">POST /otp</a> ตรวจ challenge และเวลาหมดอายุก่อน จึงตอบ <code>401</code> เมื่อไม่มี challenge</p><pre data-verify="command"><code>cd labt2/Lab8
+npm test
+# server.test.js ส่ง POST /otp จริง ทั้งกรณีไม่มี cookie และ ID ที่หาไม่พบ
+# ผลที่คาด: ผ่าน 3 tests, ไม่มี 500</code></pre><p><b>ดู test ที่รันได้:</b> <a href="../Lab8/server.test.js">Lab8/server.test.js</a> และลองเพิ่มกรณี OTP หมดอายุหรือใช้รหัสซ้ำ</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="e2e">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 04</span>
+              <span class="scenario-label">E2E · USER JOURNEY</span>
+            </div>
+            <strong>API จองได้ 201 แต่หน้าเว็บไม่แสดง “จองสำเร็จ”</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>แยกชั้น:</b> API ทำงานแล้ว จึงดู frontend เช่น <code>response.ok</code>, <code>await response.json()</code>, การอัปเดต DOM และ selector ของ status จากนั้นเขียน E2E test ที่ตรวจสิ่งที่ผู้ใช้เห็น ตัวอย่างใช้ <a href="../src/demo.html">หน้า demo.html</a> ซึ่งมี label ภาษาไทย</p><pre data-verify="e2e"><code>import { test, expect } from '@playwright/test';
+
+test('จองแล้วเห็นข้อความสำเร็จ', async ({ page, request }) =&gt; {
+  await request.post('/api/test/reset', {
+    headers: { 'x-test-token': 'classroom-test-only' }
+  });
+  await page.goto('/demo.html');
+  await page.getByLabel('ห้อง', { exact:true }).selectOption('A');
+  await page.getByLabel('วันที่').fill('2026-11-16');
+  await page.getByRole('button', { name:'จองห้อง' }).click();
+  await expect(page.getByRole('status')).toContainText('จองสำเร็จ');
+});</code></pre><p><b>Debug:</b> เปิด trace แล้วดู DOM snapshot, Network response และ Console ณ จังหวะกดปุ่ม</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="e2e">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 05</span>
+              <span class="scenario-label">FLAKY TEST · ISOLATION</span>
+            </div>
+            <strong>test ผ่านเมื่อรันเดี่ยว แต่ล้มเมื่อรันทั้งชุด</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>สงสัยก่อน:</b> test ใช้ข้อมูลร่วมกัน, ลืม reset, วันที่หรือ ID เปลี่ยน, รันขนานกับ server in-memory เดียวกัน หรือ locator จับหลาย element ตัวอย่างนี้ต้องอยู่ในไฟล์ <a href="../src/07-api-tests.spec.js">Playwright test</a></p><pre data-verify="api"><code>import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ request }) =&gt; {
+  const reset = await request.post('/api/test/reset', {
+    headers: { 'x-test-token':'classroom-test-only' }
+  });
+  expect(reset.status()).toBe(200);
+});
+
+test('เริ่มจากข้อมูลว่าง', async ({ request }) =&gt; {
+  const list = await request.get('/api/bookings');
+  expect((await list.json()).bookings).toHaveLength(0);
+});</code></pre><p><b>แนวแก้:</b> แยก state ก่อนเพิ่ม timeout และหลีกเลี่ยง <code>waitForTimeout()</code> แบบเดาสุ่ม</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="booking">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 06</span>
+              <span class="scenario-label">BOOKING · CONFLICT + STATE</span>
+            </div>
+            <strong>จองช่วงทับแล้วได้ 409 ข้อมูลต้องยังมีเท่าเดิม</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>เริ่มจากอะไร:</b> รีเซ็ต store → จอง A 09:00–10:00 → ลอง A 09:30–10:30 → อ่านรายการอีกครั้ง <a href="../src/03-express-booking-api.js">API ตัวอย่าง</a> คืน <code>409</code> จาก <code>hasConflict()</code> ก่อนบันทึก ต้องตรวจทั้ง status และ state เพราะระบบอาจตอบ 409 แต่เผลอบันทึกไปแล้ว</p>
+            <pre data-verify="api"><code>import { test, expect } from '@playwright/test';
+
+test('เวลาชนได้ 409 และรายการไม่เพิ่ม', async ({ request }) =&gt; {
+  const reset = await request.post('/api/test/reset', {
+    headers: { 'x-test-token':'classroom-test-only' }
+  });
+  expect(reset.status()).toBe(200);
+  const first = { room:'A', date:'2026-11-16', start:'09:00', end:'10:00' };
+  expect((await request.post('/api/bookings', { data:first })).status()).toBe(201);
+  const overlapping = { ...first, start:'09:30', end:'10:30' };
+  const rejected = await request.post('/api/bookings', { data:overlapping });
+  expect(rejected.status()).toBe(409);
+  expect((await rejected.json()).error).toBe('BOOKING_CONFLICT');
+  const after = await request.get('/api/bookings');
+  expect((await after.json()).bookings).toHaveLength(1);
+});</code></pre>
+            <p><b>ถ้าล้ม:</b> 201 แทน 409 ให้ดูเงื่อนไข overlap; 409 แต่มี 2 รายการ ให้ดูว่าบันทึกก่อนตรวจ conflict หรือไม่</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="booking">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 07</span>
+              <span class="scenario-label">FORM · HTTP VS NETWORK</span>
+            </div>
+            <strong>ฟอร์มจองผิดแล้วต้องแยก 409 จากเครือข่ายล้ม</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>ที่มา:</b> <a href="../src/booking-demo.js">booking-demo.js</a> ตรวจ <code>response.ok</code> สำหรับ HTTP error และใช้ <code>catch</code> สำหรับ network error ตัวอย่างนี้ intercept เฉพาะ POST เพื่อบังคับสองเหตุการณ์; GET รายการยังไป API จริง เริ่มจาก reset และกรอก form ให้ครบก่อนคลิก</p>
+            <pre data-verify="e2e"><code>import { test, expect } from '@playwright/test';
+
+test('409 กับ network error ให้ข้อความต่างกัน', async ({ page, request }) =&gt; {
+  await request.post('/api/test/reset', {
+    headers: { 'x-test-token':'classroom-test-only' }
+  });
+  await page.goto('/demo.html');
+  await page.getByLabel('ห้อง', { exact:true }).selectOption('A');
+  await page.getByLabel('วันที่').fill('2026-11-16');
+  await page.route('**/api/bookings', async route =&gt; {
+    if (route.request().method() !== 'POST') return route.continue();
+    return route.fulfill({ status:409, contentType:'application/json',
+      body:JSON.stringify({ error:'BOOKING_CONFLICT' }) });
+  });
+  await page.getByRole('button', { name:'จองห้อง' }).click();
+  await expect(page.getByRole('status')).toContainText('เวลานี้มีคนจองแล้ว');
+  await page.unroute('**/api/bookings');
+  await page.route('**/api/bookings', async route =&gt; {
+    if (route.request().method() !== 'POST') return route.continue();
+    return route.abort('failed');
+  });
+  await page.getByRole('button', { name:'จองห้อง' }).click();
+  await expect(page.getByRole('status')).toContainText('ติดต่อ server ไม่สำเร็จ');
+});</code></pre>
+            <p><b>สิ่งที่คิด:</b> HTTP 409 ยังมี response และ JSON; network error ไม่มี response ให้ parse จึงต้องมี catch และข้อความคนละแบบ</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="auth">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 08</span>
+              <span class="scenario-label">OTP · EXPIRY + REUSE + LOGOUT</span>
+            </div>
+            <strong>วาง test สำหรับรหัสหมดอายุ ใช้ซ้ำ และออกจากระบบ</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>เริ่มจากของที่มี:</b> <a href="../Lab8/server.test.js">Lab8/server.test.js</a> รัน POST /otp กรณีไม่มี challenge, ID ไม่พบ และเลขไม่ครบ; <a href="../Lab8/server.js">server.js</a> มี <code>expiresAt</code> และลบ challenge เมื่อ OTP ถูก แต่ยังไม่มี route logout จึงต้องเพิ่ม route ตามการ์ด <code>req.session.destroy()</code> ก่อนทดสอบ logout จริง</p>
+            <pre data-verify="command"><code>cd labt2/Lab8
+npm test
+# ได้ 3 tests ของ Lab8 ที่รันกับ server จริง
+# เพิ่ม test หมดอายุ: สร้าง challenge ด้วย mock SMTP/clock → เลื่อนเวลา 5 นาที → POST /otp ได้ 401
+# เพิ่ม test ใช้ซ้ำ: POST OTP ถูกครั้งแรก → ส่งรหัสเดิมกับ challenge เดิมอีกครั้ง → ไม่ได้ session ใหม่
+# หลังเพิ่ม POST /logout: login สำเร็จ → logout → GET /profile ด้วย cookie เดิมกลับไป /login</code></pre>
+            <p><b>ต้องมองหา:</b> ถ้าต้อง mock เวลาหรืออีเมล ให้แยกการสร้าง OTP ออกจาก route ก่อนเพื่อคุม dependency ใน test; คำสั่งข้างบนรันได้เฉพาะ 3 tests ที่มีอยู่ บรรทัด <code># เพิ่ม test</code> เป็นแผนสำหรับโค้ดต่อยอด</p>
+          </div>
+        </details>
+
+        <details class="scenario" data-cat="review">
+          <summary>
+            <div class="scenario-meta">
+              <span class="scenario-num">โจทย์ 09</span>
+              <span class="scenario-label">CODE REVIEW · GOOD + BUG</span>
+            </div>
+            <strong>โจทย์ให้ชี้สิ่งที่โค้ดทำดีและข้อบกพร่อง</strong>
+          </summary>
+          <div class="scenario-body">
+            <p><b>ตอบจุดดีพร้อมเหตุผล:</b> “ใช้ <code>pool.query(sql, [id])</code> แยกค่าออกจาก SQL จึงลด SQL injection” หรือ “ใช้ <code>return</code> หลัง <code>400</code> จึงไม่บันทึกข้อมูลต่อ”</p>
+            <p><b>ตอบ bug ให้พิสูจน์ได้:</b> ระบุ input ที่ทำให้ผิด → ผลจริง → ผลที่ควรเป็น → บรรทัดที่แก้ → test ที่ยืนยัน เช่น <code>DELETE</code> ไม่มี <code>WHERE</code> อาจลบทั้งตาราง</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES & DOCUMENTATION -->
+  <section class="section shell" id="sources" aria-labelledby="sources-title">
+    <div class="section-intro">
+      <p class="eyebrow">SOURCE NOTES · ไฟล์โปรเจกต์และเอกสารทางการ</p>
+      <h2 id="sources-title">แหล่งที่ใช้ตรวจคำสั่ง</h2>
+      <p>ตัวอย่างในเว็บเรียบเรียงใหม่จาก Lab ของคุณและเอกสารทางการ ลิงก์เหล่านี้ใช้เปิดดูโค้ดต้นฉบับและ syntax ฉบับเต็มเมื่ออยากลงลึก</p>
+    </div>
+
+    <div class="sources-split">
+      <div class="source-group">
+        <h3 class="source-group-title">ไฟล์ต้นทางในโปรเจกต์ (Lab 6–9)</h3>
+        <div class="source-grid local-sources">
+          <a href="../Lab6/app.js"><span class="src-tag">Lab 6</span><strong>โค้ด Lab6 · Books API</strong></a>
+          <a href="../Lab7/src/server.js"><span class="src-tag">Lab 7</span><strong>โค้ด Lab7 · Course CRUD</strong></a>
+          <a href="../Lab7/public/app.js"><span class="src-tag">Lab 7</span><strong>โค้ด Lab7 · Frontend fetch</strong></a>
+          <a href="../Lab8/server.js"><span class="src-tag">Lab 8</span><strong>โค้ด Lab8 · Login/OTP</strong></a>
+          <a href="../src/06-unit-tests.test.js"><span class="src-tag">บท 9</span><strong>ตัวอย่าง Unit test ในชุดเดิม</strong></a>
+          <a href="../src/07-api-tests.spec.js"><span class="src-tag">บท 9</span><strong>ตัวอย่าง API test ในชุดเดิม</strong></a>
+          <a href="../src/07-e2e-tests.spec.js"><span class="src-tag">บท 9</span><strong>ตัวอย่าง E2E test ในชุดเดิม</strong></a>
+        </div>
+      </div>
+
+      <div class="source-group">
+        <h3 class="source-group-title">เอกสารทางการ (Official Docs)</h3>
+        <div class="source-grid external-sources">
+          <a href="https://expressjs.com/en/guide/routing.html" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Express</span><strong>Express Routing ↗</strong></a>
+          <a href="https://expressjs.com/en/guide/using-middleware.html" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Express</span><strong>Express Middleware ↗</strong></a>
+          <a href="https://node-postgres.com/features/queries" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">PostgreSQL</span><strong>node-postgres Queries ↗</strong></a>
+          <a href="https://node-postgres.com/apis/result" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">PostgreSQL</span><strong>node-postgres Result ↗</strong></a>
+          <a href="https://vitest.dev/guide/learn/writing-tests" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Vitest</span><strong>Vitest Writing Tests ↗</strong></a>
+          <a href="https://vitest.dev/api/expect.html" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Vitest</span><strong>Vitest Matchers ↗</strong></a>
+          <a href="https://playwright.dev/docs/writing-tests" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Playwright</span><strong>Playwright Writing Tests ↗</strong></a>
+          <a href="https://playwright.dev/docs/api-testing" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Playwright</span><strong>Playwright API Testing ↗</strong></a>
+          <a href="https://playwright.dev/docs/test-cli" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Playwright</span><strong>Playwright CLI ↗</strong></a>
+          <a href="https://playwright.dev/docs/trace-viewer" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">Playwright</span><strong>Playwright Trace Viewer ↗</strong></a>
+          <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener noreferrer"><span class="src-tag ext">MDN</span><strong>MDN Fetch API ↗</strong></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FLOATING QUICK TOOLS -->
+<div class="floating-dock" id="floating-dock" hidden>
+  <a id="back-to-search" class="back-to-search" href="#command-tools">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="8.5" cy="8.5" r="5.5"></circle>
+      <path d="M12.5 12.5L17 17" stroke-linecap="round"></path>
+    </svg>
+    <span>กลับไปค้นหา</span>
+  </a>
+  <a class="back-to-top" href="#top" aria-label="กลับไปบนสุด" title="กลับไปบนสุด">↑</a>
+</div>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div>
+      <strong>CSS233 · Exam Field Guide (บท 6–9)</strong>
+      <span>เปิดไฟล์นี้ได้โดยตรงในเบราว์เซอร์ ไม่ต้องต่อฐานข้อมูลหรือรัน server</span>
+    </div>
+    <div class="footer-shortcuts">
+      <span>คีย์ลัด: กด <kbd>/</kbd> หรือ <kbd>Ctrl+K</kbd> ค้นหา · <kbd>Esc</kbd> ล้างคำค้น</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
