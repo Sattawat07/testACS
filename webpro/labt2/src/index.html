@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e3a">
+  <title>CSS233 Coding Lab — บท 6–9</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap header-row"><a class="brand" href="index.html"><span class="brand-mark">C</span><span>CSS233 <small>CODING LAB</small></span></a><a class="header-link" href="demo.html">เปิดเดโมจองห้อง ↗</a></div>
+  </header>
+  <div class="wrap layout">
+    <nav class="sidebar" aria-label="สารบัญ">
+      <p class="sidebar-title">อ่านตามลำดับ</p>
+      <a href="#start">เริ่มตรงไหน</a><a href="#basics">0 · พื้นฐาน JavaScript</a><a href="#backend">6 · Backend และ HTTP</a><a href="#database">7 · PostgreSQL</a><a href="#auth">8 · Authentication</a><a href="#testing">9 · Testing</a><a href="#review">รีวิวและหาบั๊ก</a><a href="#practice">โจทย์ซ้อม</a><a href="#files">ไฟล์ทั้งหมด</a>
+    </nav>
+    <main id="main">
+      <section id="start" class="hero">
+        <div class="eyebrow">FROM BASICS TO WEB TESTING · CHAPTERS 6–9</div>
+        <h1>อ่านโค้ดให้ขาด<br><em>เขียนให้ถูก ทดสอบให้เป็น</em></h1>
+        <p>ชุดเตรียมสอบเขียนโค้ดจากสี่บทเรียน เริ่มที่ JavaScript พื้นฐาน ต่อด้วย Express, PostgreSQL, การตรวจตัวตนและสิทธิ์ แล้วจบที่ Unit, API และ E2E tests</p>
+        <div class="hero-actions"><a class="button primary" href="#basics">เริ่มอ่านตามบท</a><a class="button ghost" href="demo.html">ลองแอปจองห้อง</a></div>
+        <div class="notice"><strong>วิธีใช้:</strong> อ่านหลักการสั้น ๆ ในหน้านี้ แล้วเปิดไฟล์ <code>.js</code> ของหัวข้อนั้น ทุกบรรทัดของตัวอย่าง JavaScript มีคอมเมนต์อธิบาย ลองปิดคอมเมนต์แล้วเขียนใหม่จากความเข้าใจตัวเอง</div>
+      </section>
+      <section class="section" aria-labelledby="priority-title">
+        <div class="section-heading"><span>QUICK START</span><h2 id="priority-title">ถ้ามีเวลาอ่านน้อย</h2></div>
+        <div class="card-grid three"><article class="card"><b>01</b><h3>เขียน API</h3><p>รับ request, ตรวจ input, ใช้ status ที่ถูก และไม่ส่ง response ซ้ำ</p></article><article class="card"><b>02</b><h3>เขียน test</h3><p>คิดกรณีปกติ กรณีผิด และค่าตรงขอบ ก่อนเลือก Unit, API หรือ E2E</p></article><article class="card"><b>03</b><h3>หา bug</h3><p>ระบุ input ที่ทำให้ผิด ผลที่ควรได้ วิธีแก้ และ test ที่พิสูจน์</p></article></div>
+      </section>
+      <section id="basics" class="section" aria-labelledby="basics-title">
+        <div class="section-heading"><span>FOUNDATION</span><h2 id="basics-title">0 · พื้นฐาน JavaScript ที่ต้องใช้ในทุกบท</h2></div>
+        <p>ก่อนเขียน backend หรือ test ให้ใช้ตัวแปร ฟังก์ชัน object, array, เงื่อนไข และ Promise ได้คล่อง ค่าจาก form, query และ path เป็นข้อมูลจากภายนอก ต้องตรวจชนิดก่อนใช้เสมอ</p>
+        <div class="card-grid two"><article class="card"><h3>จำการใช้งาน</h3><ul><li><code>const</code> สำหรับตัวแปรที่ไม่กำหนดค่าใหม่; <code>let</code> สำหรับค่าที่เปลี่ยน</li><li><code>===</code> เทียบค่าและชนิด; <code>?.</code> ป้องกันการอ่านค่าที่อาจไม่มี</li><li><code>map</code> แปลง, <code>filter</code> เลือก, <code>find</code> หาตัวแรก, <code>some</code> ตอบว่ามีหรือไม่</li><li><code>async</code> คืน Promise; <code>await</code> รอผล; <code>try/catch</code> จัดการ error</li></ul></article><article class="card"><h3>โจทย์เล็ก</h3><p>มี array ของห้องประชุม ให้หาห้องที่จุคนตั้งแต่ 10 คนขึ้นไป แล้วคืนชื่อห้องทั้งหมด</p><pre><code>const names = rooms
+  .filter((room) => room.seats >= 10)
+  .map((room) => room.name);</code></pre><p class="small">ดูทุกบรรทัดพร้อมคำอธิบายใน <a href="01-javascript-basics.js">01-javascript-basics.js</a></p></article></div>
+        <div class="tip"><strong>ทริค:</strong> ถ้า function คืน Promise แล้วโค้ดพยายามอ่าน <code>result.rows</code> ทันที ให้มองหาคำว่า <code>await</code> ที่หายไป</div>
+      </section>
+      <section id="backend" class="section" aria-labelledby="backend-title">
+        <div class="section-heading"><span>CHAPTER 6</span><h2 id="backend-title">Backend, HTTP และ Express</h2></div>
+        <p>Frontend รับ input และแสดงผล Backend ตรวจข้อมูล ใช้กฎธุรกิจ แล้วตอบ HTTP ส่วนข้อมูลใน array เป็นเพียง memory ของ process ถ้ารีสตาร์ต server ข้อมูลใหม่จะหาย</p>
+        <div class="flow" aria-label="เส้นทางคำขอ"><span>Browser / fetch</span><i>→</i><span>HTTP request</span><i>→</i><span>Express route</span><i>→</i><span>Validation + Store</span><i>→</i><span>JSON response</span></div>
+        <h3>อ่าน request ให้ออก</h3><div class="table-wrap"><table><thead><tr><th>ตำแหน่ง</th><th>ตัวอย่าง</th><th>อ่านใน Express</th></tr></thead><tbody><tr><td>Path parameter</td><td><code>/api/books/7</code></td><td><code>req.params.id</code></td></tr><tr><td>Query string</td><td><code>?date=2026-11-16</code></td><td><code>req.query.date</code></td></tr><tr><td>JSON body</td><td><code>{"title":"Book A"}</code></td><td><code>req.body.title</code> หลัง <code>express.json()</code></td></tr></tbody></table></div>
+        <h3>Status ที่ต้องเลือกเองได้</h3><div class="chips"><span><b>200</b> อ่านสำเร็จ</span><span><b>201</b> สร้างสำเร็จ</span><span><b>204</b> สำเร็จ ไม่มี body</span><span><b>400</b> input ผิด</span><span><b>401</b> ยังไม่ login</span><span><b>403</b> ไม่มีสิทธิ์</span><span><b>404</b> ไม่พบ</span><span><b>409</b> ข้อมูลขัดแย้ง</span><span><b>500</b> server ผิดพลาด</span></div>
+        <div class="card-grid two"><article class="card"><h3>Express ที่ควรเขียนได้</h3><pre><code>app.use(express.json());
+app.post('/api/books', (req, res) => {
+  const title = req.body?.title;
+  if (typeof title !== 'string' || !title.trim()) {
+    return res.status(400).json({ error: 'Title required' });
+  }
+  return res.status(201).json({ title: title.trim() });
+});</code></pre></article><article class="card"><h3><code>fetch()</code> ที่ควรเขียนได้</h3><pre><code>const response = await fetch('/api/books');
+if (!response.ok) throw new Error('โหลดไม่สำเร็จ');
+const books = await response.json();</code></pre><p>HTTP <code>400/500</code> ไม่ทำให้ <code>fetch</code> reject เอง ต้องดู <code>response.ok</code> ส่วน <code>204</code> ไม่มี body ให้ parse</p></article></div>
+        <div class="tip"><strong>หา bug:</strong> route ที่ตรวจเฉพาะใน form แต่ไม่ตรวจที่ server ถูกเรียกข้าม form ได้ และ route ที่ตอบ <code>400</code> แล้วไม่ <code>return</code> อาจพยายามตอบอีกครั้ง</div>
+        <p class="file-link">เปิดตัวอย่าง: <a href="02-booking-rules.js">กฎการจอง</a> · <a href="03-booking-store.js">in-memory store</a> · <a href="03-express-booking-api.js">Express API</a> · <a href="booking-demo.js">frontend</a></p>
+      </section>
+      <section id="database" class="section" aria-labelledby="database-title">
+        <div class="section-heading"><span>CHAPTER 7</span><h2 id="database-title">PostgreSQL และ CRUD</h2></div>
+        <p>Browser เรียก Express API แล้ว backend ใช้ <code>pg</code> ติดต่อ PostgreSQL ค่าต่อฐานข้อมูลต้องอยู่ฝั่ง server ฐานข้อมูลเก็บข้อมูลข้ามการรีสตาร์ตและมี constraints ช่วยคุมความถูกต้อง</p>
+        <div class="flow"><span>Browser</span><i>→</i><span>Express</span><i>→</i><span>pg Pool</span><i>→</i><span>PostgreSQL</span></div>
+        <div class="card-grid two"><article class="card"><h3>SQL ที่ควรเขียนได้</h3><pre><code>SELECT id, name FROM courses WHERE id = $1;
+INSERT INTO courses (name, credits)
+VALUES ($1, $2) RETURNING id, name, credits;
+UPDATE courses SET name = $1 WHERE id = $2
+RETURNING id, name;
+DELETE FROM courses WHERE id = $1 RETURNING id;</code></pre></article><article class="card"><h3>จุดที่ผู้ตรวจมักดู</h3><ul><li>มี <code>await pool.query(sql, [values])</code></li><li>ใช้ <code>$1</code> แทนการต่อ input เข้า SQL</li><li>มี <code>WHERE</code> เมื่อแก้หรือลบรายการเดียว</li><li>ใช้ <code>RETURNING</code> แล้วแยกกรณีไม่พบเป็น <code>404</code></li><li>ตรวจ input ที่ server และจัดการ query error</li></ul></article></div>
+        <div class="tip"><strong>ทริค:</strong> <code>result.rows</code> เป็น array ของ record ส่วน <code>result.rowCount</code> เป็นข้อมูลจำนวนตามผลคำสั่ง SQL ถ้าต้องการรู้ว่า <code>SELECT</code> คืน object กี่ตัว ใช้ <code>result.rows.length</code> ได้ตรงที่สุด</div>
+        <p class="file-link">เปิดตัวอย่าง: <a href="04-postgresql-crud.js">04-postgresql-crud.js</a> ไฟล์นี้เป็นตัวอย่าง Router แยก ต้องมี PostgreSQL และตาราง <code>courses</code> จึงจะรัน query ได้</p>
+      </section>
+      <section id="auth" class="section" aria-labelledby="auth-title">
+        <div class="section-heading"><span>CHAPTER 8</span><h2 id="auth-title">Authentication และ Authorization</h2></div>
+        <div class="card-grid two"><article class="card"><h3>AuthN: เป็นใคร</h3><p>ตรวจ credential แล้วสร้าง session หรือออก token แต่ละ request ต่อไปต้องมีหลักฐานที่ server ตรวจได้</p><p><code>401</code> = ยังพิสูจน์ตัวตนไม่ได้</p></article><article class="card"><h3>AuthZ: ทำอะไรได้</h3><p>หลังรู้ตัวตนแล้ว ตรวจสิทธิ์กับ resource และ operation ที่ร้องขอ ไม่เชื่อ role/userId ที่ client อ้างเอง</p><p><code>403</code> = รู้ตัวตนแล้วแต่ไม่มีสิทธิ์</p></article></div>
+        <div class="table-wrap"><table><thead><tr><th>เรื่อง</th><th>จำให้แม่น</th><th>ตัวอย่าง bug</th></tr></thead><tbody><tr><td>Password</td><td>ใช้ password hashing เช่น Argon2id พร้อม salt เฉพาะรหัส</td><td>เก็บ plaintext หรือ SHA-256 ตรง ๆ</td></tr><tr><td>Session</td><td>สุ่ม ID ด้วย CSPRNG, เปลี่ยนหลัง login, มี expiry/logout</td><td>ใช้ ID เดิมหลัง login → fixation</td></tr><tr><td>Cookie</td><td><code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> ตามบริบท</td><td>ส่ง session ID ผ่าน HTTP หรือไม่มี CSRF consideration</td></tr><tr><td>JWT</td><td>ตรวจ signature และ claims; payload อ่านได้</td><td>เชื่อ decoded payload โดยไม่ verify</td></tr><tr><td>OAuth/OIDC</td><td>OAuth 2.0 ใช้มอบสิทธิ์; OIDC เพิ่มการพิสูจน์ตัวตน</td><td>คิดว่า OAuth access token ทุกตัวเป็นหลักฐาน login</td></tr><tr><td>OTP/MFA</td><td>OTP มีวันหมดอายุ จำกัดครั้งและใช้ซ้ำไม่ได้; MFA ต้องต่างปัจจัย</td><td>ลอง OTP ได้ไม่จำกัด</td></tr></tbody></table></div>
+        <div class="tip"><strong>ทริครีวิว:</strong> ถ้า UI ซ่อนปุ่ม Delete แต่ API route ลบได้โดยไม่ตรวจสิทธิ์ ให้ชี้ว่าเป็น authorization bug พร้อมเสนอ API test ที่ผู้ใช้ธรรมดาต้องได้ <code>403</code></div>
+        <p class="file-link">เปิดตัวอย่าง: <a href="05-authentication-and-authorization.js">05-authentication-and-authorization.js</a> เป็นโครงสอน session/role; ยังไม่ใช่ระบบ login สำหรับนำไปใช้จริง</p>
+      </section>
+      <section id="testing" class="section" aria-labelledby="testing-title">
+        <div class="section-heading"><span>CHAPTER 9</span><h2 id="testing-title">Testing: เขียน test ให้จับพฤติกรรมจริง</h2></div>
+        <p>เริ่มจาก requirement แล้วเขียน <strong>Arrange → Act → Assert</strong> ให้ครบ: เตรียมข้อมูล, ลงมือทำ, ตรวจผลที่เห็นและ state ที่เปลี่ยน การทดสอบผ่านเป็นหลักฐานเฉพาะกรณีที่ตรวจ ไม่ได้ยืนยันว่าไม่มี bug ทุกกรณี</p>
+        <div class="table-wrap"><table><thead><tr><th>ระดับ</th><th>ใช้ตรวจ</th><th>ตัวอย่าง</th></tr></thead><tbody><tr><td>Unit / Vitest</td><td>ฟังก์ชันหรือกฎธุรกิจ</td><td><code>overlaps()</code> ต้องให้ช่วงติดกันเป็น false</td></tr><tr><td>API / Playwright request</td><td>status, JSON, state หลัง request</td><td>จองทับได้ <code>409</code> และจำนวนรายการไม่เพิ่ม</td></tr><tr><td>E2E / Playwright page</td><td>เส้นทางใช้งานใน browser</td><td>กรอก form → จอง → เห็น confirmation</td></tr></tbody></table></div>
+        <div class="card-grid two"><article class="card"><h3>กฎเวลาจองที่ออกเป็น test ได้</h3><p>ช่วงเวลาเป็น <code>[start, end)</code> และทับกันเมื่อ <code>startA &lt; endB &amp;&amp; startB &lt; endA</code> ต้องเป็นห้องเดียวกัน วันเดียวกันด้วย</p><ul><li>09:00–10:00 กับ 09:30–10:30 → ทับ</li><li>09:00–10:00 กับ 10:00–11:00 → ไม่ทับ</li><li>เวลาเดียวกันแต่คนละห้อง → ไม่ชน</li></ul></article><article class="card"><h3>ออก test case</h3><ul><li><strong>Equivalence partitions:</strong> valid, เท่ากัน, ย้อนกลับ, ไม่มีค่า, format ผิด</li><li><strong>Boundary values:</strong> 09:59, 10:00, 10:01 เทียบกับจุดจบ 10:00</li><li><strong>Decision table:</strong> ห้องเดียวกันไหม วันเดียวกันไหม เวลาทับไหม ผลต้องเป็นอะไร</li></ul><p class="small">กฎจอง 30–120 นาทีในสไลด์เป็นตัวอย่าง BVA ไม่ใช่กฎของแอปเดโมนี้</p></article></div>
+        <div class="tip"><strong>ลด flaky tests:</strong> reset ข้อมูลก่อน test, ใช้ locator ตาม role/label, ใช้ assertion ที่รอผลได้ และเปิด trace เมื่อ test ล้ม อย่าเพิ่ม <code>sleep</code> คงที่เพื่อกลบปัญหา</div>
+        <p class="file-link">เปิดตัวอย่าง: <a href="06-unit-tests.test.js">Unit tests</a> · <a href="07-api-tests.spec.js">API tests</a> · <a href="07-e2e-tests.spec.js">E2E tests</a></p>
+      </section>
+      <section id="review" class="section" aria-labelledby="review-title">
+        <div class="section-heading"><span>CODE REVIEW</span><h2 id="review-title">วิธีตอบโจทย์ “หาบั๊กและบอกจุดที่ทำดี”</h2></div>
+        <div class="review-steps"><div><b>1</b><h3>หาข้อกำหนด</h3><p>โค้ดนี้ควรทำอะไร รับค่าอะไร และควรตอบอะไร</p></div><div><b>2</b><h3>สร้าง input กระตุ้น</h3><p>เลือกกรณีตรงขอบหรือค่าที่ผิด เช่น เวลา 10:00 ต่อกับ 10:00</p></div><div><b>3</b><h3>อธิบายผลจริง</h3><p>บอกว่าบั๊กทำให้ status, ข้อมูล หรือหน้าจอผิดอย่างไร</p></div><div><b>4</b><h3>แก้และพิสูจน์</h3><p>ระบุบรรทัดที่ควรแก้ และ test ระดับที่เหมาะ</p></div></div>
+        <blockquote>“จุดดี: มี server-side validation ก่อนบันทึก จึงกันคำขอที่ยิงตรงเข้า API ได้ บั๊ก: ใช้ <code>&lt;=</code> ในสูตร overlap ทำให้ช่วงที่ติดกันถูกปฏิเสธ แก้เป็น <code>&lt;</code> แล้วเพิ่ม Unit test และ API test สำหรับ 09:00–10:00 ต่อด้วย 10:00–11:00”</blockquote>
+        <div class="table-wrap"><table><thead><tr><th>สิ่งที่โค้ดทำดี</th><th>เพราะอะไร</th></tr></thead><tbody><tr><td>แยก validation เป็นฟังก์ชัน</td><td>ทดสอบกฎด้วย Unit test ได้โดยไม่เปิด server</td></tr><tr><td>ใช้ parameterized SQL</td><td>แยก input ออกจาก SQL syntax</td></tr><tr><td>ตรวจ state หลังคำขอ <code>409</code></td><td>จับกรณี API ตอบผิดพลาดแต่แอบสร้างข้อมูลไปแล้ว</td></tr><tr><td>Reset test data</td><td>ลดการพึ่งลำดับ test และผลไม่สม่ำเสมอ</td></tr><tr><td>ใช้ <code>textContent</code></td><td>แสดงข้อมูลเป็นข้อความโดยไม่ตีความเป็น HTML</td></tr></tbody></table></div>
+        <p class="file-link">เปิดตัวอย่างบั๊กที่รันได้: <a href="08-bug-hunt.js">08-bug-hunt.js</a></p>
+      </section>
+      <section id="practice" class="section" aria-labelledby="practice-title">
+        <div class="section-heading"><span>PRACTICE</span><h2 id="practice-title">โจทย์สถานการณ์ ลองคิดก่อนเปิดแนวตอบ</h2></div>
+        <details><summary>1. มี `POST /api/books` ที่รับชื่อหนังสือ จะตรวจอะไรและตอบ status ใด?</summary><p>ตรวจว่า body เป็น object, <code>title</code> เป็น string และหลัง <code>trim()</code> ไม่ว่าง ถ้าผิดตอบ <code>400</code> แล้ว <code>return</code> ถ้าสร้างสำเร็จตอบ <code>201</code> พร้อมข้อมูลใหม่ เขียน test สำหรับชื่อปกติ ช่องว่างล้วน ตัวเลข และไม่มี title</p></details>
+        <details><summary>2. <code>pool.query()</code> ทำงานแล้ว แต่ <code>result.rows</code> เป็น undefined เพราะอะไร?</summary><p>อาจลืม <code>await</code> จึงได้ Promise แทน query result แก้ route เป็น <code>async</code> แล้วใช้ <code>const result = await pool.query(...)</code> พร้อมจัดการ error</p></details>
+        <details><summary>3. ลบรายวิชา ID 7 แต่ข้อมูลทั้งตารางหาย ให้หาบั๊ก</summary><p>ตรวจว่า <code>DELETE</code> มี <code>WHERE id = $1</code> หรือไม่ ใช้ <code>RETURNING id</code> เพื่อตรวจว่าลบรายการจริง ถ้าไม่มี ID นั้นตอบ <code>404</code> เพิ่ม API test ที่สร้างสองรายการ ลบหนึ่ง แล้วตรวจว่าอีกหนึ่งยังอยู่</p></details>
+        <details><summary>4. หน้าเว็บซ่อนปุ่มลบจากผู้ใช้ทั่วไป แต่ยังลบผ่าน Postman ได้</summary><p>เป็น authorization bug เพราะ backend route ไม่ตรวจสิทธิ์ ต้องตรวจตัวตนก่อน แล้วตรวจ role/owner ก่อนลบ Test ควรส่ง DELETE ด้วยบัญชีที่ไม่มีสิทธิ์และคาด <code>403</code> พร้อมตรวจว่าข้อมูลยังอยู่</p></details>
+        <details><summary>5. มีรายการ 09:00–10:00 แล้วจอง 10:00–11:00 ถูกปฏิเสธ</summary><p>กฎเป็นช่วง <code>[start,end)</code> จึงไม่ทับกัน มองหา <code>&lt;=</code> ที่ใช้ผิด แก้เป็น <code>&lt;</code> และเพิ่ม Unit test ที่ขอบ 10:00 พร้อม API test ว่าจองได้ <code>201</code></p></details>
+        <details><summary>6. Test จองห้องผ่านบ้างไม่ผ่านบ้าง แต่โค้ดแอปไม่ได้เปลี่ยน</summary><p>ตรวจ shared state, การ reset ก่อน test, การรันขนาน, locator ที่เปราะ, network และการรอผล เปิด Playwright trace ดู action, DOM, network และ console ก่อนแก้ หลีกเลี่ยงการใส่ delay คงที่ทุกจุด</p></details>
+        <details><summary>7. Login สำเร็จแล้วระบบเชื่อ <code>userId</code> จาก JSON body เพื่อแก้ข้อมูล</summary><p>Client เปลี่ยน <code>userId</code> เองได้ ต้องใช้ตัวตนจาก session/token ที่ server ตรวจแล้ว และตรวจสิทธิ์กับ resource ที่จะแก้ หาก login แล้วแต่ไม่มีสิทธิ์ตอบ <code>403</code></p></details>
+        <details><summary>8. API ตอบ <code>409</code> ตาม test แต่ยังมีรายการจองซ้ำ</summary><p>Assertion ที่ดู status อย่างเดียวไม่พอ หลังส่งคำขอชน ต้อง <code>GET /api/bookings</code> แล้วตรวจว่าจำนวนรายการยังเท่าเดิม นี่คือการตรวจ state หลัง operation</p></details>
+      </section>
+      <section id="files" class="section" aria-labelledby="files-title">
+        <div class="section-heading"><span>STUDY FILES</span><h2 id="files-title">ไฟล์แยกตามเรื่อง</h2></div>
+        <div class="file-grid"><a href="01-javascript-basics.js"><b>01</b><span>พื้นฐาน JavaScript</span></a><a href="02-booking-rules.js"><b>02</b><span>Validation และกฎเวลา</span></a><a href="03-booking-store.js"><b>03</b><span>เก็บข้อมูลใน memory</span></a><a href="03-express-booking-api.js"><b>03</b><span>HTTP API ด้วย Express</span></a><a href="booking-demo.js"><b>UI</b><span>DOM และ fetch</span></a><a href="04-postgresql-crud.js"><b>04</b><span>PostgreSQL CRUD</span></a><a href="05-authentication-and-authorization.js"><b>05</b><span>Session และสิทธิ์</span></a><a href="06-unit-tests.test.js"><b>06</b><span>Unit tests</span></a><a href="07-api-tests.spec.js"><b>07</b><span>API tests</span></a><a href="07-e2e-tests.spec.js"><b>07</b><span>E2E tests</span></a><a href="08-bug-hunt.js"><b>08</b><span>หา bug และจุดที่ทำดี</span></a><a href="09-core-tests.test.js"><b>09</b><span>Core tests ไม่ต้องติดตั้งเพิ่ม</span></a><a href="CSS233_คู่มือสอบเขียนโค้ด_L06-L09.md"><b>MD</b><span>คู่มืออ่านสอบเดิม</span></a></div>
+        <div class="notice"><strong>รันในเครื่อง:</strong> เปิด terminal ใน <code>labt2</code> แล้วใช้ <code>npm run test:core</code> ได้ทันที ส่วน Express/Vitest/Playwright ให้ใช้ <code>npm install</code> ก่อน จากนั้น <code>npm run start</code> และเปิด <code>http://127.0.0.1:4173/</code> ถ้ามี Chrome ในเครื่องก็รัน E2E ได้เลย หรือใช้ <code>npx playwright install chromium</code> ดูคำสั่งทั้งหมดใน <a href="README.md">README.md</a></div>
+      </section>
+      <footer>CSS233 · ชุดฝึกอ่าน เขียน และทดสอบโค้ดจากบท 6–9 · ตัวอย่างเพื่อการเรียน ไม่ใช่ระบบพร้อมใช้งานจริง</footer>
+    </main>
+  </div>
+</body>
+</html>

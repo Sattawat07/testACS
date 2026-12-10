@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Testing fetch</title>
+</head>
+
+<body>
+	<script>
+		async function loadBooks() {
+			const response = await fetch('/books');
+
+			if (!response.ok) {
+				throw new Error('Cannot load books');
+			}
+
+			const books = await response.json();
+			console.log(books);
+		}
+
+		loadBooks().catch(console.error);
+	</script>
+</body>
+
+</html>
